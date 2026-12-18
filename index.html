@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Photographs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,700;1,300;1,400&display=swap">
 <meta name="claude:search" content="A photography portfolio told as four photo series: rain seen through a window, a Diwali night as one sideways film strip, a walk uphill in Kerala, and a trip to Bhutan. Visitors wipe fogged glass to see the rain photos, scroll a continuous strip, climb upward through the Kerala frames and swipe through Bhutan. Dark, cinematic, photo-led design with film-style subtitles inside the images.">
 <style>
 :root{color-scheme:light dark;--f:"Helvetica Neue",Helvetica,Arial,sans-serif;--night:#0b0806}
@@ -99,7 +99,7 @@ body.focused #snd{opacity:1;pointer-events:auto}
 #flick{position:absolute;inset:0;background:#000;pointer-events:none;opacity:0}
 .vig{position:absolute;inset:0;pointer-events:none;opacity:var(--vo,0)}
 #dw .vig{box-shadow:inset 0 0 16vmin 7vmin #000}
-#kw .vig{box-shadow:inset 0 0 16vmin 7vmin #f9f8f4}
+#kw .vig{box-shadow:inset 0 18vmin 14vmin -8vmin #f9f8f4,inset 0 -18vmin 14vmin -8vmin #f9f8f4}
 .lk{position:absolute;left:0;right:0;bottom:4svh;margin:0;text-align:center;font-size:14px;opacity:0;transition:opacity .7s;pointer-events:none}
 .lk.on{opacity:.85}
 #dw .lk{color:#f3efe8}
@@ -118,6 +118,21 @@ body.focused #snd{opacity:1;pointer-events:auto}
 #climb{position:absolute;left:0;right:0;top:0;will-change:transform}
 #climb .p{height:100svh;display:grid;place-items:center;padding:3svh 8px}
 #climb img{max-width:100%;max-height:94svh;width:auto;height:auto}
+.kf{position:relative;display:inline-block;line-height:0}
+.kt{position:absolute;inset:0;pointer-events:none;font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;color:#16171a}
+.kt .kl{position:absolute;white-space:nowrap;line-height:0;margin-top:-.3185em}
+.kt b{font-weight:700}.kt i{font-style:italic}
+.kt .w{display:inline-block;opacity:0;filter:blur(5px);transform:translateY(.18em);transition:opacity 1s ease,filter 1s ease,transform 1s ease}
+.kt .w.in{opacity:1;filter:blur(0);transform:none}
+.kt.red{color:#b3141d}
+@media (max-width:760px){
+  #climb .p{display:flex;flex-direction:column;justify-content:center;align-items:center}
+  .kf{display:block;width:fit-content;max-width:100%}
+  .kt{position:static;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px;padding:14px 10px 0;font-size:13.5px!important;line-height:1.32}
+  .kt .col{position:static}
+  .kt .kl{position:static;display:block;margin:0;line-height:1.32;font-size:inherit!important;white-space:normal}
+  .kt .kl.blank{height:1.32em}
+}
 </style>
 <section id="kerala" aria-label="Kerala">
   <div class="title"><div><h2>Kerala</h2><p>The walk goes up</p></div></div>
@@ -170,7 +185,78 @@ $('#rtrack').innerHTML = rain.map((k,i) => k[0] === 'v'
 $('#rdots').innerHTML = rain.map(() => '<i></i>').join('');
 
 $('#strip').innerHTML = diwali.map(([w,h],i) => `<img data-src="media/d${i+1}.jpg" width="${w}" height="${h}" alt="Diwali strip, frame ${i+1}">`).join('');
-$('#climb').innerHTML = kerala.slice().reverse().map(n => `<div class="p"><img data-src="media/k${n}.jpg" width="2000" height="1047" alt="Kerala series, slide ${n}"></div>`).join('');
+/* side text for kerala, re-set as live type: columns of lines (null = blank line), grouped into blocks that fade in one after another.
+   positions are in the 2000x1047 image's pixels: x = left edge, b = first baseline, h = line pitch, f = font size */
+const KTXT = {
+  3: [
+    {x:52, b:277, h:44, f:35, blocks:[[0,['**molilōṭe pōvām**  **/mo-li-lō-ṭe pō-vām/**','(verb)','Language: Malayalam (spoken)',null,'translation: “to go up”']]]},
+    {x:1337, b:502, h:44, f:35, blocks:[[0,['the customary act of walking uphill from','our paternal grandparents’ home,','Through rubber trees,','Until reaching the top near the remains of','the old house,','at the cliffside overlooking a pineapple','plantation.']]]}
+  ],
+  5: [
+    {x:24, b:166, h:39.57, f:31.5, blocks:[
+      [0,['**temperament**','*/tɛmp(ə)rəmənt/*','*noun*',null,'*Origin: Ancient*','*Greece*']],
+      [7,['the ancient measure','of a person’s inner','climate ;','---']],
+      [11,['once believed to','arise from four','humors of the body:','---']],
+      [15,['blood, bile,','shadowed bile,','and breath.','---']]]},
+    {x:1723, b:166, h:39.5, f:31.5, blocks:[
+      [0,['**From them** came','four natures:']],
+      [3,['*Sanguine,*',null,'*Choleric,*',null,'*Melancholic,*',null,'*Phlegmatic.*']],
+      [14,['this one shows','*melancholy*']]]}
+  ],
+  9: [
+    {x:27, b:223, h:45, f:35.3, blocks:[[0,['Theres a line in the very first episode of ‘the','twilight zone’, that I keep thinking about']]]},
+    {x:1366, b:371, h:44.3, f:35.3, blocks:[
+      [0,['“You see, we can feed the stomach with','concentrates,','We can supply microfilm for reading,','recreation, even movies of a sort','We can pump oxygen in, waste materials','out,','But there’s one thing we can’t simulate','on the moon, that’s a very basic need']],
+      [10,['Man’s hunger for companionship, the','barrier of loneliness”']]]}
+  ],
+  11: [
+    {x:26, b:382, h:43.3, f:34.5, red:1, blocks:[[0,['visual echo is when you repeat a specific','hue or color for cohesion and harmony,','to build a conversation between','elements.']]]},
+    {x:1341, b:678, h:43, f:34.5, red:1, blocks:[[0,['if you didn’t move them around, I see a','conversation between things-']]]}
+  ]
+};
+function kWords(t){
+  /* **bold**, *italic*; every word becomes its own fading span, spaces stay as real spaces */
+  return t.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).filter(Boolean).map(seg => {
+    let tag = '';
+    if (seg.startsWith('**')) { tag = 'b'; seg = seg.slice(2,-2); } else if (seg.startsWith('*')) { tag = 'i'; seg = seg.slice(1,-1); }
+    const inner = seg.split(/( +)/).map(w => /^ +$/.test(w) ? w.replace(/ /g,'&nbsp;').replace(/&nbsp;$/,' ') : w ? `<span class="w">${w}</span>` : '').join('');
+    return tag ? `<${tag}>${inner}</${tag}>` : inner;
+  }).join('');
+}
+function kText(n){
+  const cols = KTXT[n]; if (!cols) return '';
+  return cols.map(c => `<div class="col${c.red?' red':''}"${c.red?' style="color:#b3141d"':''}>` + c.blocks.map(([k0,lines], bi) =>
+    lines.map((t,j) => {
+      const top = (c.b + (k0+j)*c.h) / 1047 * 100, left = c.x / 2000 * 100;
+      return t === null ? `<div class="kl blank" data-blk="${bi}"></div>`
+        : `<div class="kl" data-blk="${bi}" style="left:${left.toFixed(3)}%;top:${top.toFixed(3)}%;font-size:${c.f}em">${kWords(t)}</div>`;
+    }).join('')).join('') + '</div>').join('');
+}
+$('#climb').innerHTML = kerala.slice().reverse().map(n => `<div class="p"><div class="kf"><img data-src="media/k${n}.jpg" width="2000" height="1047" alt="Kerala series, slide ${n}">${KTXT[n] ? `<div class="kt" data-k="${n}" aria-label="${KTXT[n].flatMap(c=>c.blocks.flatMap(b=>b[1])).filter(Boolean).join(' ').replace(/\*/g,'').replace(/"/g,'&quot;')}">${kText(n)}</div>` : ''}</div></div>`).join('');
+/* scale the type with the photo: 1em on .kt = one pixel of the 2000px-wide original */
+const kRO = new ResizeObserver(es => es.forEach(e => { const t = e.target.parentNode.querySelector('.kt'); if (t) t.style.fontSize = (e.contentRect.width / 2000) + 'px'; }));
+document.querySelectorAll('#climb .kf img').forEach(im => { if (im.parentNode.querySelector('.kt')) kRO.observe(im); });
+/* play: blocks one after another, words staggered like the rain quotes */
+const kState = {};
+function kPlay(n){
+  const t = document.querySelector(`.kt[data-k="${n}"]`); if (!t || kState[n]) return;
+  kState[n] = [];
+  const cols = [...t.querySelectorAll('.col')];
+  let delay = 350;
+  cols.forEach(col => {
+    const nb = Math.max(...[...col.querySelectorAll('.kl')].map(l => +l.dataset.blk)) + 1;
+    for (let bi=0; bi<nb; bi++) {
+      const ws = [...col.querySelectorAll(`.kl[data-blk="${bi}"] .w`)];
+      ws.forEach((w,k) => kState[n].push(setTimeout(() => w.classList.add('in'), RM ? 0 : delay + k*55)));
+      delay += RM ? 0 : ws.length*55 + 450;
+    }
+  });
+}
+function kReset(n){
+  if (!kState[n]) return;
+  kState[n].forEach(clearTimeout); kState[n] = null;
+  document.querySelectorAll(`.kt[data-k="${n}"] .w`).forEach(w => w.classList.remove('in'));
+}
 $('#bs').innerHTML = Array.from({length:bhutan},(_,i) => `<figure><img src="media/b${i+1}.jpg" width="2000" height="1125" alt="Bhutan series, photo ${i+1}" loading="lazy" decoding="async"></figure>`).join('');
 
 /* load strip and climb images when their section gets close */
@@ -664,6 +750,11 @@ function onScroll(){
   const kLen = (n-1) * H * KSTEP;
   const p = clamp(lockStep(locks[1], y, H, kLen) / kLen, 0, 1);
   climb.style.transform = `translate3d(0,${-(n-1) * H * (1-p)}px,0)`;
+  /* side text: play when a slide settles in the middle, reset once it is well out of view */
+  const kpos = p * (n-1);
+  const kr = kw.getBoundingClientRect(), inView = kr.top < H*.5 && kr.bottom > H*.5;
+  kerala.forEach((num,i) => { if (!KTXT[num]) return; const d = Math.abs(kpos - i);
+    if (d < .22 && inView) kPlay(num); else if (d > 1.1 || !inView) kReset(num); });
   /* end: drift back out of focus */
   const eTop = end.getBoundingClientRect().top + y;
   const q = clamp((y - eTop + H*.6) / (H*1.1), 0, 1);
