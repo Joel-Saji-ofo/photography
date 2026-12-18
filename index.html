@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photographs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap">
+<meta name="claude:search" content="A photography portfolio told as four photo series: rain seen through a window, a Diwali night as one sideways film strip, a walk uphill in Kerala, and a trip to Bhutan. Visitors wipe fogged glass to see the rain photos, scroll a continuous strip, climb upward through the Kerala frames and swipe through Bhutan. Dark, cinematic, photo-led design with film-style subtitles inside the images.">
+<style>
+:root{color-scheme:light dark;--f:"Helvetica Neue",Helvetica,Arial,sans-serif;--night:#0b0806}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:#f3efe8;font:16px/1.5 var(--f);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img,video,canvas{display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+a{color:inherit}
+:focus-visible{outline:2px solid #ffd400;outline-offset:3px}
+.title{height:78svh;display:grid;place-items:center;text-align:center;padding:0 16px}
+.title h2{margin:0;font-weight:300;font-size:clamp(34px,6vw,52px);line-height:1.05;letter-spacing:-.01em}
+.title p{margin:12px 0 0;font-size:14px;opacity:.6}
+.st{position:sticky;top:0;height:100svh;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;gap:18px;justify-content:center;padding:4px 16px;mix-blend-mode:difference;color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:opacity .8s}
+#nav.on{opacity:1;pointer-events:auto}
+#nav a{text-decoration:none;opacity:.5;padding:12px 4px;transition:opacity .3s}
+#nav a.cur,#nav a:hover{opacity:1}
+</style>
+<nav id="nav" aria-label="Series"><a href="#rain">Rain</a><a href="#diwali">Diwali</a><a href="#kerala">Kerala</a><a href="#bhutan">Bhutan</a></nav>
+
+<style>
+#intro{position:relative;height:100svh;overflow:hidden;background:var(--night)}
+#intro img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;filter:blur(30px) brightness(.75);transform:scale(1.06);transition:filter 2.4s cubic-bezier(.2,.7,.2,1),transform 2.4s cubic-bezier(.2,.7,.2,1)}
+body.focused #intro img{filter:blur(0) brightness(.82);transform:scale(1)}
+#intro p{position:absolute;left:0;right:0;bottom:7svh;margin:0;text-align:center;font-size:14px;transition:opacity 1.2s}
+#h2{opacity:0}
+body.focused #h1{opacity:0}
+body.focused #h2{opacity:.75}
+</style>
+<section id="intro" aria-label="Opening">
+  <img src="media/d1.jpg" alt="Diwali lights wrapped around tree trunks at night, out of focus">
+  <p id="h1">Tap or scroll to focus</p>
+  <p id="h2">Scroll</p>
+</section>
+
+<style>
+#rain{background:#fff;color:#111}
+#rain{min-height:100svh;display:grid;place-items:center;padding:52px 12px 16px}
+.rw{display:grid;justify-items:center;gap:10px}
+.win{position:relative;overflow:hidden;border-radius:10px;background:linear-gradient(#e7e7e4,#d6d6d1);box-shadow:0 0 0 1px rgba(0,0,0,.1),0 22px 60px -24px rgba(0,0,0,.4);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+#rtrack{position:absolute;inset:0;will-change:transform}
+#rtrack>*{position:absolute;top:0;object-fit:cover;-webkit-user-drag:none}
+.win canvas,#fblur{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fblur{transition:opacity 1.2s}
+#drops{transition:opacity 2s}
+#wh{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-size:15px;color:#2a2f35;pointer-events:none;transition:opacity .8s}
+.rw{position:relative}
+#rq{position:absolute;margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;color:#141414;line-height:1.16;pointer-events:none;transition:opacity .9s}
+#rq.side{right:calc(100% + 44px);top:50%;transform:translateY(-58%);text-align:right;font-size:clamp(26px,2.4vw,40px)}
+#rq.below{position:static;width:100%;text-align:center;font-size:clamp(20px,5.4vw,26px);min-height:5.2em;padding:4px 6px 0}
+#rq.long.side{font-size:clamp(19px,1.5vw,25px);line-height:1.3}
+#rq.long.below{font-size:clamp(15px,4vw,19px);line-height:1.3}
+#rq span{display:inline-block;margin-right:.24em;opacity:0;filter:blur(6px);transform:translateY(.22em);transition:opacity 1.1s ease,filter 1.1s ease,transform 1.1s ease}
+#rq.in span{opacity:1;filter:blur(0);transform:none}
+#rq i{font-style:italic}
+#wh{display:none}
+#rq.out{opacity:0}
+.rbar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+.rbar h2{margin:0;font-weight:300;font-size:clamp(24px,3vw,32px);line-height:1}
+.rc{display:flex;align-items:center;gap:12px}
+.rc button{width:44px;height:44px;border:1px solid rgba(0,0,0,.15);border-radius:50%;font-size:18px;line-height:1}
+.rc button:disabled{opacity:.3;cursor:default}
+#rdots{display:flex;gap:7px}
+#rdots i{width:6px;height:6px;border-radius:50%;background:#111;opacity:.18;transition:opacity .4s}
+#rdots i.on{opacity:.8}
+#snd{position:fixed;right:14px;bottom:14px;z-index:25;font-size:13px;padding:12px 16px;border-radius:999px;background:rgba(255,255,255,.82);color:#111;border:1px solid rgba(0,0,0,.12);opacity:0;pointer-events:none;transition:opacity .6s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+body.focused #snd{opacity:1;pointer-events:auto}
+</style>
+<section id="rain" aria-label="Rain">
+  <div class="rw" id="rw">
+    <div class="win" id="win"><div id="rtrack"></div><canvas id="fblur"></canvas><canvas id="fog"></canvas><canvas id="drops"></canvas><p id="wh">Wipe the glass</p></div>
+    <p id="rq" aria-live="polite"></p>
+    <div class="rbar"><h2>Rain</h2><div class="rc"><button id="rp" type="button" aria-label="Previous">&#8592;</button><span id="rdots" aria-hidden="true"></span><button id="rx" type="button" aria-label="Next">&#8594;</button></div></div>
+  </div>
+</section>
+<button id="snd" type="button" aria-pressed="true">Sound: on</button>
+
+<style>
+#diwali{background:var(--night);color:#f3efe8}
+#dw{position:relative}
+#dw .st{display:flex;align-items:center}
+#strip{--holes:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='13'%3E%3Crect x='7' y='0.5' width='12' height='12' rx='2.4' fill='%23ece4d2'/%3E%3C/svg%3E");display:flex;flex:none;width:max-content;height:min(88svh,80vw);padding:var(--bh,22px) 0;will-change:transform;background-color:#0d0a08;background-image:var(--holes),var(--holes);background-repeat:repeat-x;background-position:0 var(--hy,5px),0 calc(100% - var(--hy,5px));background-size:var(--hw,26px) var(--hh,13px)}
+#strip img{height:100%;width:auto;flex:none;background:#1a1410}
+#grain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.12}
+#flick{position:absolute;inset:0;background:#000;pointer-events:none;opacity:0}
+.vig{position:absolute;inset:0;pointer-events:none;opacity:var(--vo,0)}
+#dw .vig{box-shadow:inset 0 0 16vmin 7vmin #000}
+#kw .vig{box-shadow:inset 0 0 16vmin 7vmin #f9f8f4}
+.lk{position:absolute;left:0;right:0;bottom:4svh;margin:0;text-align:center;font-size:14px;opacity:0;transition:opacity .7s;pointer-events:none}
+.lk.on{opacity:.85}
+#dw .lk{color:#f3efe8}
+#kw .lk{color:#1c1a17}
+.st.click{animation:clk .32s ease-out}
+@keyframes clk{0%{transform:scale(1)}30%{transform:scale(.993)}100%{transform:scale(1)}}
+</style>
+<section id="diwali" aria-label="Diwali">
+  <div class="title"><div><h2>Diwali</h2><p>One strip, left to right</p></div></div>
+  <div id="dw"><div class="st"><div id="strip"></div><canvas id="grain"></canvas><div id="flick"></div><div class="vig"></div><p class="lk">Scroll to roll the film</p></div></div>
+</section>
+
+<style>
+#kerala{background:#f9f8f4;color:#1c1a17}
+#kw{position:relative}
+#climb{position:absolute;left:0;right:0;top:0;will-change:transform}
+#climb .p{height:100svh;display:grid;place-items:center;padding:3svh 8px}
+#climb img{max-width:100%;max-height:94svh;width:auto;height:auto}
+</style>
+<section id="kerala" aria-label="Kerala">
+  <div class="title"><div><h2>Kerala</h2><p>The walk goes up</p></div></div>
+  <div id="kw"><div class="st"><div id="climb"></div><div class="vig"></div><p class="lk">Scroll to climb</p></div></div>
+</section>
+
+<style>
+#bhutan{background:#0e0e0e;color:#ece8e1;padding-bottom:12svh}
+#bs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#bs::-webkit-scrollbar{display:none}
+#bs figure{flex:0 0 100%;margin:0;scroll-snap-align:center;height:min(82svh,62vw);display:grid;place-items:center;padding:0 16px}
+#bs img{max-width:100%;max-height:min(82svh,62vw);width:auto;height:auto;object-fit:contain}
+.bc{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:20px;font-size:13px}
+.bc button{width:44px;height:44px;border:1px solid rgba(255,255,255,.25);border-radius:50%;font-size:18px;line-height:1}
+.bc span{min-width:4.5em;text-align:center;opacity:.6}
+</style>
+<section id="bhutan" aria-label="Bhutan">
+  <div class="title"><div><h2>Bhutan</h2><p>Swipe</p></div></div>
+  <div id="bs" tabindex="0" aria-label="Bhutan photographs"></div>
+  <div class="bc"><button id="bp" type="button" aria-label="Previous photo">&#8592;</button><span id="bn">1 / 9</span><button id="bx" type="button" aria-label="Next photo">&#8594;</button></div>
+</section>
+
+<style>
+#end{position:relative;height:150svh;background:var(--night)}
+#end .st{display:grid;place-items:center}
+#end img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;filter:blur(var(--b,0px)) brightness(.55)}
+#again{position:relative;z-index:1;font-size:15px;padding:14px 24px;border:1px solid rgba(255,255,255,.4);border-radius:999px;color:#f3efe8;opacity:var(--o,0);transition:opacity .4s}
+</style>
+<section id="end" aria-label="End">
+  <div class="st"><img src="media/d1.jpg" alt="" loading="lazy"><button id="again" type="button">Look again</button></div>
+</section>
+
+<script>
+{
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
+const body = document.body;
+
+/* ---------- data ---------- */
+const rain = ['r1','v1','r2','r3','r4','r5','r6','r7','v2','r8'];
+const diwali = [[2400,1350],[2400,1356],[2400,1350],[2400,1350],[2400,1350],[2400,1350],[2030,1350],[2030,1350],[2400,1350],[2400,1350],[2400,1350],[2400,1350],[2400,1352],[2400,1350]];
+const dwWeight = [1,1.15,1,1,1,1,1.8,1.8,1,1,1,1,1,1.3];
+const kerala = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17];
+const bhutan = 9;
+
+/* ---------- render ---------- */
+$('#rtrack').innerHTML = rain.map((k,i) => k[0] === 'v'
+  ? `<video src="media/${k}.mp4" poster="media/${k}.jpg" muted loop playsinline preload="metadata" aria-label="Rain series clip"></video>`
+  : `<img src="media/${k}.jpg" alt="Rain series, frame ${i+1}" draggable="false" decoding="async">`).join('');
+$('#rdots').innerHTML = rain.map(() => '<i></i>').join('');
+
+$('#strip').innerHTML = diwali.map(([w,h],i) => `<img data-src="media/d${i+1}.jpg" width="${w}" height="${h}" alt="Diwali strip, frame ${i+1}">`).join('');
+$('#climb').innerHTML = kerala.slice().reverse().map(n => `<div class="p"><img data-src="media/k${n}.jpg" width="2000" height="1047" alt="Kerala series, slide ${n}"></div>`).join('');
+$('#bs').innerHTML = Array.from({length:bhutan},(_,i) => `<figure><img src="media/b${i+1}.jpg" width="2000" height="1125" alt="Bhutan series, photo ${i+1}" loading="lazy" decoding="async"></figure>`).join('');
+
+/* load strip and climb images when their section gets close */
+const lazyIO = new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) {
+    e.target.querySelectorAll('img[data-src]').forEach(im => { im.src = im.dataset.src; im.removeAttribute('data-src'); });
+    lazyIO.unobserve(e.target);
+  }
+}, {rootMargin:'150% 0px'});
+lazyIO.observe($('#diwali')); lazyIO.observe($('#kerala'));
+
+/* ---------- intro focus ---------- */
+const focusOn = () => body.classList.add('focused');
+['wheel','touchstart','pointerdown','keydown'].forEach(t => addEventListener(t, focusOn, {passive:true}));
+if (location.hash) focusOn();
+
+/* ---------- rain window ---------- */
+let atLast = false;
+const snd = $('#snd');
+let ac = null, gain = null, soundOn = true, inRain = false;
+function updateSound(){
+  const v2 = document.querySelector('video[src$="v2.mp4"]');
+  if (v2) v2.muted = !(soundOn && inRain && !atLast);
+  if (!gain) return;
+  const target = soundOn && inRain && !atLast ? .55 : 0;
+  gain.gain.setTargetAtTime(target, ac.currentTime, target ? .8 : 1.6);
+}
+const win = $('#win'), track = $('#rtrack'), items = [...track.children], dots = [...$('#rdots').children], N = items.length;
+const fog = $('#fog'), fc = fog.getContext('2d'), fblur = $('#fblur'), bc = fblur.getContext('2d'), dropsC = $('#drops'), dc = dropsC.getContext('2d');
+const mkC = () => document.createElement('canvas');
+const tex = mkC(), trailC = mkC(), tctx = trailC.getContext('2d'), maskC = mkC(), mk = maskC.getContext('2d'), blurSrc = mkC(), sprite = mkC();
+/* seconds each frame is held: long for the showstoppers and text, short for the quieter ones */
+const HOLDS = [2, 2, 2.8, 3.8, 3.3, 1, 2.8, 2.8, 1, 0].map(x => x*1000), FAST = new Set([5, 8]);
+let stoppedSince = 0, mode = 0;
+let gw = 0, gh = 0, pw = 0, S = 0, built = false;
+const GW = 60, GH = 72, cov = new Float32Array(GW*GH).fill(1), cap = new Float32Array(GW*GH), rate = new Float32Array(GW*GH);
+const gridC = mkC(); gridC.width = GW; gridC.height = GH;
+const gctx = gridC.getContext('2d'), gimg = gctx.createImageData(GW, GH);
+let started = false, wiped = false, wipedOnce = false, pendingClear = false, lastWipe = 0, clearFrames = 0, last = null, frameNo = 0, shownAt = 0;
+let pos = 0, vel = 0, acc = 0, target = 0, holdUntil = 0, ri = -1, winVisible = false, prevT = 0, stopped = true;
+let drops = [], spawnAcc = 0;
+
+/* one drop image, drawn once and reused: dark refracting rim, highlight, caustic */
+sprite.width = sprite.height = 96;
+{ const g = sprite.getContext('2d'), c = 48;
+  const rg = g.createRadialGradient(c-6, c-8, 8, c, c, 46);
+  rg.addColorStop(0,'rgba(255,255,255,.16)'); rg.addColorStop(.62,'rgba(255,255,255,.06)'); rg.addColorStop(.86,'rgba(0,0,0,.22)'); rg.addColorStop(1,'rgba(0,0,0,.6)');
+  g.fillStyle = rg; g.beginPath(); g.arc(c,c,46,0,7); g.fill();
+  g.lineWidth = 5; g.strokeStyle = 'rgba(20,25,30,.45)'; g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.ellipse(c-16, c-18, 13, 8, -.6, 0, 7); g.fill();
+  g.lineWidth = 7; g.strokeStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.arc(c, c, 32, .3, 1.5); g.stroke(); }
+
+function sizeRain(){
+  const phone = innerWidth < 700, m = phone ? 1.12 : 1.4;
+  let ph = Math.max(200, Math.min(innerHeight - 128, Math.min(innerWidth - 24, 1400) / m / .8));
+  /* quotes sit beside the window when there is room, otherwise just below it */
+  const phSide = Math.min(ph, (innerWidth - 2*(260 + 60)) / (.8*m));
+  const qSide = !phone && phSide >= ph*.86;
+  if (qSide) ph = phSide;
+  else ph = Math.max(200, Math.min(innerHeight - 128 - (phone ? 120 : 140), Math.min(innerWidth - 24, 1400) / m / .8));
+  const side = (innerWidth - ph*.8*m)/2 - 60;
+  rq.className = qSide ? 'side' : 'below';
+  if (qSide) rq.style.width = Math.min(380, side) + 'px'; else rq.style.width = '';
+  if (qShown > 0) rq.classList.add('in'); if (qFrame === 9) rq.classList.add('long');
+  pw = ph * .8; gw = Math.round(pw * m); gh = Math.round(ph);
+  S = pw + Math.max(20, (gw - pw) / 2 + 14);
+  win.style.width = gw + 'px'; win.style.height = gh + 'px'; $('#rw').style.width = gw + 'px';
+  items.forEach((el, i) => { el.style.left = ((gw-pw)/2 + i*S) + 'px'; el.style.width = pw + 'px'; el.style.height = gh + 'px'; });
+  const w = Math.round(gw * .4), h = Math.round(gh * .4);
+  for (const c of [fog, tex, trailC, maskC, fblur, blurSrc]) { c.width = w; c.height = h; }
+  /* condensation: whiter and denser toward the sides and bottom, patchy */
+  const t = tex.getContext('2d'), id = t.createImageData(w, h), d = id.data;
+  const blobs = Array.from({length:22}, () => [Math.random()*w, Math.random()*h, (.06+Math.random()*.2)*w, (Math.random()-.5)*.22]);
+  for (let y=0;y<h;y++) for (let x=0;x<w;x++) {
+    const ex = Math.min(x, w-x)/w;
+    let a = .5 + .16*(1 - Math.min(1, ex*4)) + .1*y/h;
+    for (const [bx,by,br,bv] of blobs) { const q = ((x-bx)**2+(y-by)**2)/(br*br); if (q < 1) a += bv*(1-q)*(1-q); }
+    a += (Math.random()-.5)*.07;
+    const i = (y*w+x)*4, c = 236 + (Math.random()-.5)*6;
+    d[i] = c; d[i+1] = c+2; d[i+2] = c+4; d[i+3] = clamp(a, .25, .85)*255;
+  }
+  t.putImageData(id, 0, 0);
+  tctx.clearRect(0,0,w,h);
+  makeBlur();
+  const x0 = (gw-pw)/2/gw, x1 = 1-x0;
+  for (let j=0;j<GH;j++) for (let i=0;i<GW;i++) {
+    const x=(i+.5)/GW, tt = clamp((Math.max(x0-x, x-x1) + .015)/.04, 0, 1), k = j*GW+i;
+    cap[k] = .15 + .85*tt; rate[k] = .0035 + .0045*tt;
+  }
+  dropsC.width = gw; dropsC.height = gh;
+  drops = [];
+  for (let i=0;i<120;i++) drops.push(newDrop(Math.random()*gw, Math.random()*gh, true));
+  track.style.transform = `translate3d(${-pos*S}px,0,0)`;
+  built = true;
+  composite();
+}
+/* a blurred copy of the first photo, made once, shown under the fog until the glass is cleared */
+function makeBlur(){
+  const el = items[0]; if (!el.complete || !el.naturalWidth) { el.addEventListener('load', makeBlur, {once:true}); return; }
+  const w = blurSrc.width, h = blurSrc.height, g = blurSrc.getContext('2d'), x = (gw-pw)/2/gw*w, pwS = pw/gw*w;
+  g.clearRect(0,0,w,h);
+  const small = mkC(); small.width = Math.max(2, Math.round(pwS/10)); small.height = Math.max(2, Math.round(h/10));
+  const sg = small.getContext('2d'); sg.drawImage(el, 0, 0, small.width, small.height);
+  const mid = mkC(); mid.width = small.width*3; mid.height = small.height*3;
+  const mg = mid.getContext('2d'); mg.imageSmoothingQuality = 'high'; mg.drawImage(small, 0, 0, mid.width, mid.height);
+  g.imageSmoothingQuality = 'high'; g.drawImage(mid, x, 0, pwS, h);
+  if (built) composite();
+}
+const U = () => dropsC.width / 460;
+function newDrop(x, y, settled, r){
+  const big = Math.random() < .14;
+  return {x, y, r: r || (big ? 2.4 + Math.random()*1.8 : 1 + Math.random()*1.5), age: settled ? 9 : 0, v: 0, dist: 0, lastRes: 0,
+          stick: .85 + Math.random()*.45, ph: Math.random()*9, ph2: Math.random()*9, dx: 0, dy: 1, alive: true};
+}
+function start(){
+  if (started) return;
+  started = true; wiped = true; $('#wh').style.opacity = 0;
+  holdUntil = performance.now() + HOLDS[0]; stoppedSince = performance.now();
+}
+function wipeAt(e){
+  const r = win.getBoundingClientRect();
+  const gx = (e.clientX-r.left)/r.width*GW, gy = (e.clientY-r.top)/r.height*GH, R = GW*.16;
+  const pts = [];
+  if (last) { const dx=gx-last[0], dy=gy-last[1], n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(R*.3))); for (let i=1;i<=n;i++) pts.push([last[0]+dx*i/n, last[1]+dy*i/n]); }
+  else pts.push([gx,gy]);
+  const Rd = R/GW*gw;
+  for (const [px,py] of pts) {
+    const i0=Math.max(0,Math.floor(px-R)), i1=Math.min(GW-1,Math.ceil(px+R)), j0=Math.max(0,Math.floor(py-R)), j1=Math.min(GH-1,Math.ceil(py+R));
+    for (let j=j0;j<=j1;j++) for (let i=i0;i<=i1;i++) { const dd=Math.hypot(i+.5-px,j+.5-py)/R; if (dd<1) cov[j*GW+i] *= 1 - .8*(1-dd*dd); }
+    const cx = px/GW*gw, cy = py/GH*gh;
+    for (const p of drops) if ((p.x-cx)**2 + (p.y-cy)**2 < Rd*Rd*.6) p.alive = false;
+  }
+  drops = drops.filter(p => p.alive);
+  last = [gx,gy]; lastWipe = performance.now(); wipedOnce = true;
+  if (!started) $('#wh').style.opacity = .35;
+}
+win.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') e.preventDefault(); last = null; wipeAt(e); });
+win.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) wipeAt(e); });
+win.addEventListener('dragstart', e => e.preventDefault());
+['pointerleave','pointerup','pointercancel'].forEach(t => win.addEventListener(t, () => last = null));
+
+const rq = $('#rq');
+/* words spoken beside the window; *asterisks* mark titles. A frame can carry several lines, shown one after another */
+const QUOTES = {
+  0: ['This is a series about rain. First, wipe the fog off the glass.'],
+  1: ['Inspired by RaMell Ross’s *Nickel Boys*', 'and *End of August*, by Noah Kahan'],
+  2: ['and the Bangalore monsoon.'],
+  3: ['Ordinarily rote things become absolutely hypnotising; like the screen itself has become a window'],
+  4: ['Sight itself is a cinematographically beautiful thing'],
+  9: ['The billion years of evolution that put two impossible cameras in our heads. The billions of neurons firing in our brains that give us the ability to perceptually sculpt our surroundings. To look out and not calculate, not adjust, not question, but simply see.']
+};
+let qShown = -1, qFrame = -1, qQueue = [], qUntil = 0, qBusy = false;
+function renderLine(line, long){
+  const words = line.split(' '), step = long ? 55 : 95;
+  let ital = false;
+  rq.classList.remove('in', 'out'); rq.classList.toggle('long', long);
+  rq.innerHTML = words.map((w,k) => {
+    const open = w.startsWith('*'), close = w.replace(/[.,;!?]+$/, '').endsWith('*');
+    if (open) ital = true;
+    const txt = w.replace(/\*/g, ''), html = ital ? `<i>${txt}</i>` : txt;
+    if (close) ital = false;
+    return `<span style="transition-delay:${k*step}ms">${html}</span>`;
+  }).join('');
+  void rq.offsetWidth; rq.classList.add('in');
+  qShown = 1;
+  return words.length;
+}
+function nextLine(){
+  const item = qQueue.shift(); if (!item) return;
+  const go = () => { const n = renderLine(item.line, item.long); qUntil = performance.now() + 1200 + n*(item.long ? 220 : 250); qBusy = false; };
+  if (qShown > 0) { qBusy = true; rq.classList.add('out'); setTimeout(go, 650); } else go();
+}
+function queueFrame(i){
+  if (qFrame === i || !QUOTES[i]) return;
+  qFrame = i;
+  for (const line of QUOTES[i]) qQueue.push({line, long: i === 9});
+  if (!qBusy && performance.now() > qUntil) nextLine();
+}
+function hideQuote(){ if (qShown < 0) return; qShown = -1; rq.classList.add('out'); }
+function quoteTick(now){
+  if (qBusy) return;
+  if (qQueue.length && now > qUntil) { nextLine(); return; }
+  const here = stopped && target === qFrame;
+  if (!qQueue.length && now > qUntil && !here && qShown > 0) hideQuote();
+}
+function setTarget(i, auto){ start(); mode = auto && FAST.has(Math.round(pos)) ? 1 : 0; target = clamp(i, 0, N-1); stopped = false; updateButtons(); if (target > 0 && fblur.isConnected) { fblur.style.opacity = 0; setTimeout(() => fblur.remove(), 1300); } }
+function updateButtons(){ $('#rp').disabled = target <= 0; $('#rx').disabled = target >= N-1; }
+$('#rp').addEventListener('click', () => setTarget(target - 1));
+$('#rx').addEventListener('click', () => setTarget(target + 1));
+updateButtons();
+function arrive(i){
+  if (i === ri) return;
+  ri = i;
+  dots.forEach((d,k) => d.classList.toggle('on', k === ri));
+  items.forEach((m,k) => { if (m.tagName === 'VIDEO') { if (k === ri && winVisible) m.play().catch(()=>{}); else m.pause(); } });
+}
+function sceneAt(gx, gy){
+  const off = (gw-pw)/2 - pos*S, i = Math.round((gx - off - pw/2)/S);
+  if (i < 0 || i >= N) return null;
+  const left = off + i*S; if (gx < left || gx > left + pw) return null;
+  const el = items[i], nw = el.naturalWidth || el.videoWidth, nh = el.naturalHeight || el.videoHeight;
+  if (!nw || (el.tagName === 'IMG' && !el.complete) || (el.tagName === 'VIDEO' && el.readyState < 2)) return null;
+  return {el, nw, nh, sx: (gx-left)/pw*nw, sy: gy/gh*nh, k: nw/pw};
+}
+function stepDrops(dt){
+  const W = dropsC.width, H = dropsC.height, u = U(), fs = trailC.width / W;
+  const vn = vel / .6, an = acc / .5;
+  /* wind drags drops toward the rear (the way the scenery moves); inertia pushes rear when speeding up, forward when braking */
+  const kx = (1.5*vn*Math.abs(vn) + 1.0*an);
+  tctx.strokeStyle = '#000'; tctx.lineCap = 'round'; tctx.globalAlpha = .45;
+  const add = [], BK = 24, buckets = new Map();
+  for (const p of drops) { const key = Math.floor(p.x/BK)*4096 + Math.floor(p.y/BK); let c = buckets.get(key); if (!c) buckets.set(key, c = []); c.push(p); }
+  for (const p of drops) {
+    if (!p.alive) continue;
+    p.age += dt;
+    if (p.age < .2) continue;
+    const r2 = p.r*p.r, Fx = kx*r2, Fy = r2, Fm = Math.hypot(Fx, Fy), pin = 2.5*p.r*p.stick;
+    if (Fm > pin) {
+      p.wob = clamp((p.wob || 0) + (Math.random()-.5)*2.2*dt, -.16, .16);
+      const ang = Math.atan2(Fy, Fx) + p.wob;
+      const slip = .3 + .7*Math.pow(.5 + .5*Math.sin(p.ph + p.dist*.22), 2);
+      p.v += (70*(Fm - pin)/p.r*slip - p.v) * Math.min(1, dt*8);
+      p.dx = Math.cos(ang); p.dy = Math.sin(ang);
+    } else p.v *= Math.max(0, 1 - dt*10);
+    if (p.v > .5) {
+      const step = p.v*dt, ox = p.x, oy = p.y;
+      p.x += p.dx*step*u; p.y += p.dy*step*u; p.dist += step;
+      tctx.lineWidth = Math.max(.7, p.r*u*.5*fs);
+      tctx.beginPath(); tctx.moveTo(ox*fs, oy*fs); tctx.lineTo(p.x*fs, p.y*fs); tctx.stroke();
+      p.r = Math.max(.5, p.r - .0022*step);
+      if (p.dist - p.lastRes > 22 && Math.random() < .35) { p.lastRes = p.dist; add.push(newDrop(ox, oy, true, .35 + Math.random()*.4)); }
+      const bx = Math.floor(p.x/BK), by = Math.floor(p.y/BK);
+      for (let yy=by-1; yy<=by+1; yy++) for (let xx=bx-1; xx<=bx+1; xx++) {
+        const cell = buckets.get(xx*4096+yy); if (!cell) continue;
+        for (const q of cell) {
+          if (q === p || !q.alive) continue;
+          const rr = (p.r + q.r)*u*.85;
+          if ((q.x-p.x)**2 + (q.y-p.y)**2 < rr*rr) { p.r = Math.cbrt(p.r**3 + q.r**3); q.alive = false; }
+        }
+      }
+      if (p.x < -20 || p.x > W+20 || p.y > H+20 || p.y < -20) p.alive = false;
+    }
+  }
+  tctx.globalAlpha = 1;
+  drops = drops.filter(p => p.alive).concat(add);
+  const held = stopped && started ? (performance.now() - stoppedSince)/1000 : 0;
+  spawnAcc += dt * (5 + Math.min(10, held*1.8));
+  while (spawnAcc > 1) { spawnAcc--; drops.push(newDrop(Math.random()*W, Math.random()*H, false)); }
+  const capN = 150 + Math.min(130, held*16);
+  if (drops.length > capN) drops.splice(0, drops.length - capN);
+}
+function drawDrops(){
+  const u = U();
+  dc.setTransform(1,0,0,1,0,0); dc.clearRect(0, 0, dropsC.width, dropsC.height);
+  let lenses = 0;
+  for (const p of drops) {
+    const r = p.r*u*Math.min(1, p.age/.18);
+    if (r < .7) continue;
+    if (r > 2.8 && lenses < 18 && Math.abs(vel) < .08) {   /* the biggest drops refract the photo behind them, upside down */
+      const sc = sceneAt(p.x, p.y);
+      if (sc) {
+        const F = r*2.3*sc.k, sw = 2*F;
+        if (sw < sc.nw && sw < sc.nh) {
+          const sx = clamp(sc.sx - F, 0, sc.nw - sw), sy = clamp(sc.sy - F, 0, sc.nh - sw);
+          dc.save(); dc.beginPath(); dc.arc(p.x, p.y, r*.95, 0, 7); dc.clip();
+          dc.translate(p.x, p.y); dc.scale(-1, -1); dc.drawImage(sc.el, sx, sy, sw, sw, -r, -r, 2*r, 2*r);
+          dc.restore(); lenses++;
+        }
+      }
+    }
+    if (p.v > 4) {   /* sliding: stretched along its path */
+      const L = r * Math.min(3, 1 + p.v/45), c = p.dx, s2 = p.dy;
+      dc.setTransform(c, s2, -s2, c, p.x, p.y);
+      dc.drawImage(sprite, -L, -r, L + r, 2*r);
+      dc.setTransform(1,0,0,1,0,0);
+    } else dc.drawImage(sprite, p.x - r, p.y - r, 2*r, 2*r);
+  }
+}
+function composite(){
+  for (let k=0;k<cov.length;k++) gimg.data[k*4+3] = cov[k]*255;
+  gctx.putImageData(gimg, 0, 0);
+  mk.globalCompositeOperation = 'copy'; mk.imageSmoothingEnabled = true; mk.drawImage(gridC, 0, 0, maskC.width, maskC.height);
+  mk.globalCompositeOperation = 'destination-out'; mk.drawImage(trailC, 0, 0);
+  mk.globalCompositeOperation = 'source-over';
+  fc.globalCompositeOperation = 'copy'; fc.drawImage(tex, 0, 0);
+  fc.globalCompositeOperation = 'destination-in'; fc.drawImage(maskC, 0, 0);
+  fc.globalCompositeOperation = 'source-over';
+  if (fblur.isConnected) {
+    bc.globalCompositeOperation = 'copy'; bc.drawImage(blurSrc, 0, 0);
+    bc.globalCompositeOperation = 'destination-in'; bc.drawImage(maskC, 0, 0);
+    bc.globalCompositeOperation = 'source-over';
+  }
+}
+function tick(now){
+  const dt = Math.min(.05, (now - (prevT || now)) / 1000); prevT = now;
+  if (winVisible && built) {
+    frameNo++;
+    if (started && stopped && target < N-1 && now > holdUntil) setTarget(target + 1, true);
+    if (!stopped) {
+      /* normal departures take about 3s; leaving a quick frame is like traffic clearing, about 2s */
+      const [kp, kd, am, jm] = mode ? [10, 9.5, 1, 3] : [8, 6.5, 1, 4];
+      const err = target - pos, ad = clamp(kp*err - kd*vel, -am, am);
+      acc += clamp(ad - acc, -jm*dt, jm*dt);
+      vel = clamp(vel + acc*dt, -1.4, 1.4);
+      pos += vel*dt;
+      if (QUOTES[target] && Math.abs(target - pos) < .3) queueFrame(target);
+      if (Math.abs(target - pos) < .004 && Math.abs(vel) < .006) { pos = target; vel = 0; acc = 0; stopped = true; holdUntil = now + HOLDS[target]; stoppedSince = now; }
+      track.style.transform = `translate3d(${-pos*S}px,0,0)`;
+    }
+    if (qFrame < 0) queueFrame(0);
+    quoteTick(now);
+    arrive(Math.round(pos));
+    const wasLast = atLast; atLast = stopped && target === N-1;
+    if (atLast !== wasLast) { dropsC.style.opacity = atLast ? 0 : 1; updateSound(); }
+    let changed = false;
+    if (atLast) { for (let k=0;k<cov.length;k++) cov[k] *= .95; changed = frameNo % 2 === 0; }
+    else if (!started) {
+      /* nobody has cleaned enough yet: after a while the glass very slowly thins, as a fallback */
+      if (now - shownAt > 12000) { for (let k=0;k<cov.length;k++) if (cap[k] < .5) cov[k] = Math.max(0, cov[k] - .0004); changed = frameNo % 3 === 0; }
+      if (frameNo % 10 === 0) {   /* once about half the photo has been cleaned, the bus sets off */
+        let sum = 0, n = 0; for (let k=0;k<cov.length;k++) if (cap[k] < .5) { sum += cov[k]; n++; }
+        if (n && sum/n < .5) start();
+      }
+    } else if (frameNo % 4 === 0) { for (let k=0;k<cov.length;k++) cov[k] += (cap[k]-cov[k]) * rate[k]; changed = true; }
+    if (now - lastWipe < 300) changed = true;
+    if (!atLast) {
+      if (!RM) stepDrops(dt);
+      if (frameNo % 6 === 0) { tctx.globalCompositeOperation = 'destination-out'; tctx.fillStyle = 'rgba(0,0,0,.02)'; tctx.fillRect(0,0,trailC.width,trailC.height); tctx.globalCompositeOperation = 'source-over'; }
+      if (frameNo % (stopped ? 2 : 3) === 0) changed = true;
+      drawDrops();
+    }
+    if (changed) composite();
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+new IntersectionObserver(es => {
+  winVisible = es[0].isIntersecting;
+  if (winVisible && !built) sizeRain();
+  if (winVisible) { prevT = 0; if (!shownAt) shownAt = performance.now(); if (started && stopped) holdUntil = performance.now() + HOLDS[target]; }
+  items.forEach((m,k) => { if (m.tagName === 'VIDEO') { if (k === ri && winVisible) m.play().catch(()=>{}); else m.pause(); } });
+}, {threshold:.5}).observe(win);
+
+/* ---------- sound: rain, projector, clicks, static ---------- */
+let motorG = null, clickBuf = null, clackBuf = null, staticBuf = null, master = null;
+function noiseBuf(sec, shape){
+  const len = Math.max(1, Math.round(ac.sampleRate*sec)), b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
+  for (let i=0;i<len;i++) d[i] = (Math.random()*2-1) * shape(i/len);
+  return b;
+}
+function startAudio(){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return false;
+  ac = new AC();
+  master = ac.createGain(); master.gain.value = 1; master.connect(ac.destination);
+  /* rain: soft pink noise */
+  const len = ac.sampleRate * 6, buf = ac.createBuffer(2, len, ac.sampleRate);
+  for (let ch=0; ch<2; ch++) {
+    const dt = buf.getChannelData(ch); let b0=0,b1=0,b2=0;
+    for (let i=0;i<len;i++) { const w = Math.random()*2-1; b0=.99765*b0+w*.099046; b1=.963*b1+w*.2965164; b2=.57*b2+w*1.0526913; dt[i]=(b0+b1+b2+w*.1848)*.1; }
+    const fade = ac.sampleRate * .5;
+    for (let i=0;i<fade;i++) { const t=i/fade; dt[i]=dt[i]*t + dt[len-fade+i]*(1-t); }
+  }
+  const src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = .5; src.loopEnd = 6;
+  const hp = ac.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=320;
+  const lp = ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=5000;
+  gain = ac.createGain(); gain.gain.value = 0;
+  src.connect(hp).connect(lp).connect(gain).connect(master); src.start();
+  /* projector motor: low whirr, only audible while the film moves */
+  const mb = noiseBuf(3, () => 1), ms = ac.createBufferSource(); ms.buffer = mb; ms.loop = true;
+  const mf = ac.createBiquadFilter(); mf.type = 'bandpass'; mf.frequency.value = 220; mf.Q.value = 1.4;
+  const hum = ac.createOscillator(); hum.type = 'sawtooth'; hum.frequency.value = 48;
+  const humG = ac.createGain(); humG.gain.value = .05;
+  motorG = ac.createGain(); motorG.gain.value = 0;
+  ms.connect(mf).connect(motorG); hum.connect(humG).connect(motorG); motorG.connect(master); ms.start(); hum.start();
+  clickBuf = noiseBuf(.018, t => Math.pow(1-t, 6));
+  clackBuf = noiseBuf(.07, t => Math.pow(1-t, 4));
+  staticBuf = noiseBuf(.2, t => (t < .1 ? t*10 : 1) * (1 - t*.4));
+  return true;
+}
+function play(buf, freq, q, vol){
+  if (!ac || !soundOn || ac.state !== 'running') return;
+  const s2 = ac.createBufferSource(); s2.buffer = buf;
+  const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+  const g = ac.createGain(); g.gain.value = vol;
+  s2.connect(f).connect(g).connect(master); s2.start();
+}
+function clack(){   /* the lock clicking into place */
+  play(clackBuf, 1400, .9, .9);
+  if (!ac || !soundOn || ac.state !== 'running') return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(55, t + .08);
+  g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + .12);
+  o.connect(g).connect(master); o.start(t); o.stop(t + .13);
+}
+function unlockAudio(){
+  try {
+    if (!ac && !startAudio()) return;
+    if (ac.state === 'suspended') ac.resume();
+    updateSound();
+  } catch (e) {}
+}
+['pointerup','keydown','touchend','click'].forEach(t => addEventListener(t, unlockAudio, {passive:true}));
+snd.addEventListener('click', () => {
+  soundOn = !soundOn;
+  snd.textContent = 'Sound: ' + (soundOn ? 'on' : 'off');
+  snd.setAttribute('aria-pressed', soundOn);
+  if (master) master.gain.setTargetAtTime(soundOn ? 1 : 0, ac.currentTime, .1);
+  updateSound();
+});
+new IntersectionObserver(es => { inRain = es[0].isIntersecting; updateSound(); }, {threshold:.3}).observe($('#rain'));
+
+/* ---------- scroll-driven sections ---------- */
+const dw = $('#dw'), strip = $('#strip'), kw = $('#kw'), climb = $('#climb'), end = $('#end'), endImg = end.querySelector('img'), again = $('#again');
+let dwC = 0, dwCost = [], dwLeft = [], dwW = [], stripW = 0, stripX = 0, dwActive = false;
+const KSTEP = .9, LOCK_MS = 1100, DEAD = .8;
+/* a section "locks in": the edges darken as it arrives, it clicks, holds still for a moment, then scrolling drives it */
+const locks = [dw, kw].map(wrap => ({wrap, st: wrap.querySelector('.st'), vig: wrap.querySelector('.vig'), lk: wrap.querySelector('.lk'), phase: 'out', t: 0, unlockY: 0, moved: false}));
+function lockStep(L, y, H, maxP){
+  const top = L.wrap.getBoundingClientRect().top + y, rel = top - y;
+  if (y < top - 1) {
+    if (L.phase !== 'out') { L.phase = 'out'; L.lk.classList.remove('on'); }
+    const ap = clamp(1 - rel/H, 0, 1);
+    L.vig.style.setProperty('--vo', (ap*ap).toFixed(3));
+    return 0;
+  }
+  if (L.phase === 'out') {
+    if (y > top + H*DEAD + 20) { L.phase = 'open'; L.unlockY = top + H*DEAD; }   /* arrived from below or by a link */
+    else {
+      L.phase = 'lock'; L.t = performance.now(); L.moved = false;
+      L.vig.style.setProperty('--vo', '1');
+      L.st.classList.remove('click'); void L.st.offsetWidth; L.st.classList.add('click');
+      clack();
+      setTimeout(onScroll, LOCK_MS + 30);
+    }
+  }
+  if (L.phase === 'lock') {
+    if (performance.now() - L.t < LOCK_MS) return 0;
+    L.phase = 'open'; L.unlockY = Math.min(y, top + H*DEAD); L.lk.classList.add('on');
+  }
+  const prog = Math.max(0, y - L.unlockY);
+  /* the same settle at the end: it clicks, holds still for a moment, then lets you scroll on */
+  if (prog >= maxP) {
+    if (L.phase === 'open') {
+      L.phase = 'endlock'; L.t = performance.now();
+      L.vig.style.setProperty('--vo', '1');
+      L.st.classList.remove('click'); void L.st.offsetWidth; L.st.classList.add('click');
+      clack();
+    }
+    return maxP;
+  }
+  if (L.phase === 'endlock') { if (performance.now() - L.t < LOCK_MS) return maxP; }
+  L.phase = 'open';
+  L.vig.style.setProperty('--vo', '.5');
+  if (prog > 60 && !L.moved) { L.moved = true; L.lk.classList.remove('on'); }
+  return prog;
+}
+function layout(){
+  const H = innerHeight;
+  const sh = strip.querySelector('img').getBoundingClientRect().height || strip.getBoundingClientRect().height*.84;
+  const bh = Math.round(strip.getBoundingClientRect().height * .07);
+  strip.style.setProperty('--bh', bh + 'px');
+  const hh = Math.round(bh*.52), hw = Math.round(hh*2);
+  strip.style.setProperty('--hh', hh + 'px'); strip.style.setProperty('--hw', hw + 'px'); strip.style.setProperty('--hy', Math.round((bh-hh)/2) + 'px');
+  const ih = strip.getBoundingClientRect().height - 2*bh;
+  dwW = diwali.map(([w,h]) => ih * w / h);
+  dwLeft = []; let x = 0; for (const w of dwW) { dwLeft.push(x); x += w; }
+  stripW = x;
+  dwCost = dwW.map((w,i) => w * dwWeight[i]);
+  dwC = dwCost.reduce((a,b) => a+b, 0);
+  dw.style.height = (dwC + H + 2*H*DEAD) + 'px';
+  kw.style.height = ((kerala.length-1) * H * KSTEP + H + 2*H*DEAD) + 'px';
+  sizeGrain();
+  onScroll();
+}
+function clamp(v,a,b){ return v<a?a:v>b?b:v; }
+function onScroll(){
+  const H = innerHeight, y = scrollY;
+  /* diwali: weighted horizontal travel, after the lock */
+  const c = clamp(lockStep(locks[0], y, H, dwC), 0, dwC);
+  let acc2 = 0, s = stripW;
+  for (let i=0;i<dwCost.length;i++) {
+    if (c <= acc2 + dwCost[i]) { s = dwLeft[i] + (c - acc2) / dwWeight[i]; break; }
+    acc2 += dwCost[i];
+  }
+  const maxX = Math.max(0, stripW - innerWidth);
+  stripX = stripW ? s / stripW * maxX : 0;
+  strip.style.transform = `translate3d(${-stripX}px,0,0)`;
+  /* kerala: climb upward, after the lock */
+  const n = kerala.length;
+  const kLen = (n-1) * H * KSTEP;
+  const p = clamp(lockStep(locks[1], y, H, kLen) / kLen, 0, 1);
+  climb.style.transform = `translate3d(0,${-(n-1) * H * (1-p)}px,0)`;
+  /* end: drift back out of focus */
+  const eTop = end.getBoundingClientRect().top + y;
+  const q = clamp((y - eTop + H*.6) / (H*1.1), 0, 1);
+  end.style.setProperty('--b', (q*30).toFixed(1) + 'px');
+  end.style.setProperty('--o', clamp((q-.55)/.3, 0, 1).toFixed(2));
+  $('#nav').classList.toggle('on', body.classList.contains('focused') && y > H*.6);
+}
+
+/* ---------- film: grain, flicker, scratches, the odd burst of static, projector sound ---------- */
+const grain = $('#grain'), gx2 = grain.getContext('2d'), flick = $('#flick');
+const tiles = [];
+for (let k=0;k<4;k++) {
+  const t = document.createElement('canvas'); t.width = t.height = 160;
+  const tg = t.getContext('2d'), id = tg.createImageData(160,160), d = id.data;
+  for (let i=0;i<d.length;i+=4) { const v = Math.random()*255; d[i]=d[i+1]=d[i+2]=v; d[i+3] = Math.random()*150; }
+  tg.putImageData(id,0,0); tiles.push(t);
+}
+let pats = [], gFrame = 0, lastG = 0, lastX = 0, speed = 0, clickAcc = 0, nextBurst = 0, burstUntil = 0;
+function sizeGrain(){
+  const r = grain.getBoundingClientRect();
+  grain.width = Math.max(2, Math.round(r.width/2)); grain.height = Math.max(2, Math.round(r.height/2));
+  pats = tiles.map(t => gx2.createPattern(t, 'repeat'));
+}
+new IntersectionObserver(es => { dwActive = es[0].isIntersecting; if (dwActive) { lastX = stripX; nextBurst = performance.now() + 4000 + Math.random()*4000; } else if (motorG) motorG.gain.setTargetAtTime(0, ac.currentTime, .1); }, {threshold:0}).observe(dw);
+function film(now){
+  if (dwActive) {
+    const dt = Math.max(1, now - (lastG || now));
+    const dx = Math.abs(stripX - lastX); lastX = stripX;
+    speed += (dx / dt * 1000 - speed) * .2;   /* px per second, smoothed */
+    /* projector: a click per few pixels of film, faster as you scroll faster */
+    clickAcc += dx;
+    const step = 46;
+    if (clickAcc > step) { clickAcc %= step; play(clickBuf, 2600 + Math.random()*500, 2, Math.min(.5, .12 + speed/4000)); }
+    if (motorG) motorG.gain.setTargetAtTime(soundOn ? Math.min(.22, speed/6000) : 0, ac.currentTime, .08);
+    /* grain at about 12 frames a second */
+    if (!RM && now - lastG > 80) {
+      lastG = now; gFrame++;
+      const W = grain.width, H = grain.height, bursting = now < burstUntil;
+      gx2.clearRect(0,0,W,H);
+      gx2.globalAlpha = bursting ? .9 : .55;
+      gx2.save(); gx2.translate(Math.random()*160, Math.random()*160); gx2.fillStyle = pats[gFrame % 4]; gx2.fillRect(-160,-160,W+160,H+160); gx2.restore();
+      gx2.globalAlpha = 1;
+      if (Math.random() < .35) { const x = Math.random()*W; gx2.fillStyle = 'rgba(255,248,230,.5)'; gx2.fillRect(x, 0, 1, H); }
+      for (let i=0;i<(Math.random()*4|0);i++) { gx2.fillStyle = 'rgba(0,0,0,.6)'; gx2.beginPath(); gx2.arc(Math.random()*W, Math.random()*H, Math.random()*2+.5, 0, 7); gx2.fill(); }
+      if (bursting) {   /* tracking band rolling through */
+        const by = ((now % 400)/400) * H;
+        gx2.fillStyle = 'rgba(255,255,255,.35)'; gx2.fillRect(0, by, W, H*.06);
+        gx2.fillStyle = 'rgba(0,0,0,.4)'; gx2.fillRect(0, by + H*.06, W, H*.02);
+      }
+      flick.style.opacity = (bursting ? .12 : Math.random()*.045).toFixed(3);
+      grain.style.opacity = bursting ? .4 : .12;
+    }
+    if (locks[0].phase === 'open' && now > nextBurst) {
+      burstUntil = now + 170 + Math.random()*120; nextBurst = now + 5000 + Math.random()*5000;
+      play(staticBuf, 1500, .6, .25);
+    }
+  } else lastG = 0;
+  requestAnimationFrame(film);
+}
+requestAnimationFrame(film);
+let raf = 0;
+addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; onScroll(); }); }, {passive:true});
+let rt = 0;
+addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { layout(); if (built) sizeRain(); }, 200); });
+layout();
+if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+
+/* nav current section */
+const navLinks = [...document.querySelectorAll('#nav a')];
+new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('cur', a.getAttribute('href') === '#' + e.target.id));
+}, {rootMargin:'-45% 0px -45% 0px'}).observe($('#rain'));
+['#diwali','#kerala','#bhutan'].forEach(id => {
+  new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('cur', a.getAttribute('href') === id));
+  }, {rootMargin:'-45% 0px -45% 0px'}).observe($(id));
+});
+
+/* ---------- bhutan swiper ---------- */
+const bs = $('#bs'), bn = $('#bn');
+const bIndex = () => Math.round(bs.scrollLeft / bs.clientWidth);
+const go = i => { const n = clamp(i, 0, bhutan-1); bs.scrollTo({left: n * bs.clientWidth, behavior: RM ? 'auto' : 'smooth'}); };
+$('#bp').addEventListener('click', () => go(bIndex()-1));
+$('#bx').addEventListener('click', () => go(bIndex()+1));
+bs.addEventListener('keydown', e => { if (e.key==='ArrowRight'){ e.preventDefault(); go(bIndex()+1); } if (e.key==='ArrowLeft'){ e.preventDefault(); go(bIndex()-1); } });
+bs.addEventListener('scroll', () => { bn.textContent = (bIndex()+1) + ' / ' + bhutan; }, {passive:true});
+
+/* ---------- look again ---------- */
+again.addEventListener('click', () => {
+  body.classList.remove('focused');
+  scrollTo({top:0, behavior: RM ? 'auto' : 'smooth'});
+});
+}
+</script>
+</body>
+</html>
